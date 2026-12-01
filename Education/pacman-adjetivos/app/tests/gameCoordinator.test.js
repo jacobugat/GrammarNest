@@ -531,6 +531,18 @@ describe('gameCoordinator', () => {
   });
 
   describe('handleTouchEnd', () => {
+    it('ignores taps that do not move far enough to indicate a direction', () => {
+      global.window.dispatchEvent = sinon.fake();
+      comp.touchStartX = 100;
+      comp.touchStartY = 100;
+
+      comp.handleTouchEnd({
+        changedTouches: [{ clientX: 110, clientY: 100 }],
+      });
+
+      assert(global.window.dispatchEvent.notCalled);
+    });
+
     it('calls the correct direction upon touchEnd', () => {
       const originalX = 100;
       const originalY = 100;

@@ -1,0 +1,75 @@
+#touch-controls {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 clamp(12px, 3vw, 32px);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#touch-controls.is-active {
+    visibility: visible;
+}
+
+.touch-control-group {
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 1.5vw, 12px);
+    pointer-events: auto;
+}
+
+.touch-control-button {
+    display: grid;
+    width: clamp(48px, 8vh, 64px);
+    height: clamp(48px, 8vh, 64px);
+    place-items: center;
+    padding: 0;
+    border: 3px solid #fff;
+    border-radius: 0;
+    background: #17356b;
+    box-shadow: 4px 4px 0 #091e3b;
+    color: #fff;
+    font: 20px/1 system-ui, sans-serif;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.touch-control-button[data-control="jump"] {
+    width: clamp(64px, 11vh, 88px);
+    background: #ed3156;
+    font: 8px/1.5 "Press Start 2P", "Lucida Console", monospace;
+}
+
+.touch-control-button:active,
+.touch-control-button.is-pressed {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #091e3b;
+    filter: brightness(1.2);
+}
+
+.touch-control-button:focus-visible {
+    outline: 3px solid #ffe45b;
+    outline-offset: 3px;
+}
+
+@media (max-height: 600px) {
+    .game {
+        height: clamp(220px, calc(100dvh - 180px), 420px);
+        min-height: 0;
+    }
+
+    .question {
+        top: 12px;
+    }
+
+    .block {
+        top: clamp(88px, 26vh, 118px) !important;
+    }
+}

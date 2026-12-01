@@ -1870,6 +1870,8 @@ class GameCoordinator {
     this.touchEndY = event.changedTouches[0].clientY;
     const diffX = this.touchEndX - this.touchStartX;
     const diffY = this.touchEndY - this.touchStartY;
+    if (Math.hypot(diffX, diffY) < 20) return;
+
     let direction;
 
     if (Math.abs(diffX) > Math.abs(diffY)) {

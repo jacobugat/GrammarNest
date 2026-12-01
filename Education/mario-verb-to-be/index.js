@@ -57,13 +57,11 @@
         var bottomInset = 8;
         var missionBar = document.getElementById("english-mission-bar");
 
-        if (window.innerWidth <= 900) {
-            if (missionBar) {
-                topInset = missionBar.getBoundingClientRect().bottom + 20;
-            }
-            if (touchControls && window.getComputedStyle(touchControls).display !== "none") {
-                bottomInset = window.innerHeight - touchControls.getBoundingClientRect().top + 8;
-            }
+        if (missionBar) {
+            topInset = missionBar.getBoundingClientRect().bottom + 20;
+        }
+        if (touchControls && window.getComputedStyle(touchControls).display !== "none") {
+            bottomInset = window.innerHeight - touchControls.getBoundingClientRect().top + 8;
         }
 
         // Margen de seguridad visual alrededor del viewport
@@ -75,12 +73,12 @@
         var heightScale = availHeight / height;
         var scale = Math.min(widthScale, heightScale);
 
-        if (window.innerWidth <= 900 && widthScale <= heightScale) {
+        if (widthScale <= heightScale) {
             scale = Math.min(scale * 1.15, heightScale);
         }
 
         // Permitir que crezca hasta 3.5x en monitores 1080p, 2K o 4K
-        scale = Math.max(0.35, Math.min(3.5, scale));
+        scale = Math.min(3.5, scale);
 
         stage.style.transformOrigin = "top left";
         stage.style.transform = "translate(" +

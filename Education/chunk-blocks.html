@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chunk Blocks · Arma tus frases</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2b3a;--mut:#6b6b80;--line:#eadfc8;--c0:#ff922b;--c1:#4dabf7;--c2:#51cf66;--c3:#b197fc;--c4:#f783ac;--c5:#ffd43b;--fix:#ece6d6;--okc:#2b8a3e;--warnc:#d9480f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1b27;--card:#262636;--ink:#f3f1ff;--mut:#a9a9c4;--line:#3a3a52;--fix:#3a3a52;--okc:#69db7c;--warnc:#ffa94d}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;line-height:1.4}
+header{text-align:center;padding:28px 16px 8px}
+h1{margin:0;font-size:clamp(28px,6vw,44px);letter-spacing:-.5px}
+h1 span{display:inline-block;padding:0 .2em;border-radius:10px;color:#fff;margin:0 2px}
+.s0{background:var(--c0)}.s1{background:var(--c1)}.s2{background:var(--c2)}.s3{background:var(--c3)}
+header p{max-width:640px;margin:10px auto;color:var(--mut);font-size:17px}
+main{max-width:1100px;margin:0 auto;padding:12px 14px 60px;display:grid;gap:18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 18px 14px;box-shadow:0 4px 0 var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.num{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.reset{border:0;background:none;color:var(--mut);cursor:pointer;font:inherit;font-size:14px}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;font-size:clamp(19px,4.2vw,26px);font-weight:700;margin:8px 0;min-height:48px}
+.line.a{color:var(--mut)}
+.tag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);width:100%;margin-bottom:-2px}
+.slot,.chip{border-radius:14px;padding:6px 14px;font-weight:800;color:#fff;user-select:none;-webkit-user-select:none;transition:transform .15s}
+.slot{border:3px dashed rgba(0,0,0,.25);min-width:60px;text-align:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.chip{cursor:grab;font-size:clamp(16px,3.6vw,21px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.chip:hover{transform:translateY(-2px) rotate(-1deg)}
+.chip.sel,.slot.sel{outline:4px solid var(--ink);outline-offset:2px}
+.slot.over{transform:scale(1.12)}
+.slot.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.slot.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.g0{background:var(--c0)}.g1{background:var(--c1)}.g2{background:var(--c2)}.g3{background:var(--c3)}.g4{background:var(--c4)}.g5{background:var(--c5)}
+.badge{font-weight:800;font-size:15px;margin:8px 0 0}.badge.ok{color:var(--c2)}.badge.warn{color:var(--c0)}
+.bank{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding:12px;border-radius:16px;background:var(--bg);border:2px dashed var(--line)}
+.bank:empty{display:none}
+.txt{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Sentence pieces touch so each tab connects directly into its neighbor. */
+.line{gap:10px 0;--puzzle-bg:var(--card)}
+.bank{--puzzle-bg:var(--bg);gap:22px 30px;padding:20px 24px}
+.pz{
+ position:relative;display:inline-flex;align-items:center;justify-content:center;
+ min-height:84px;min-width:clamp(120px,16vw,190px);padding:14px 34px;
+ border:0;border-radius:0;box-shadow:none;margin:0;
+ font-size:clamp(18px,3vw,24px);font-weight:800;line-height:1.2;color:#1d1d2b;
+}
+.pz::before,.pz::after{
+ content:"";position:absolute;top:50%;width:34px;height:34px;margin-top:-17px;
+ border-radius:50%;pointer-events:none
+}
+.pz::before{left:-17px;background:var(--puzzle-bg);z-index:1}
+.pz::after{right:-17px;background:var(--pc);z-index:1}
+.g0{--pc:var(--c0)}.g1{--pc:var(--c1)}.g2{--pc:var(--c2)}
+.g3{--pc:var(--c3)}.g4{--pc:var(--c4)}.g5{--pc:var(--c5)}
+.fix{--pc:var(--fix);background:var(--fix);color:var(--ink);min-width:0}
+.line>.pz{flex:0 0 auto}
+.line>.txt:not(.pz){margin-left:8px}
+.slot,.chip{border:0;box-shadow:none}
+.chip{cursor:grab}
+.chip:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.chip.sel,.slot.sel{outline:none;filter:brightness(1.12) saturate(1.2);transform:translateY(-4px) scale(1.05)}
+.slot.over{transform:scale(1.08);filter:brightness(1.15)}
+.s0,.s1{color:#1d1d2b}
+.badge.ok{color:var(--okc)}.badge.warn{color:var(--warnc)}
+@media(max-width:560px){
+ .bank{gap:18px 30px;padding:18px 14px}
+ .pz{min-width:108px;min-height:72px;padding:12px 24px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1><span class="s0">Chunk</span><span class="s1">Blocks</span></h1>
+<p>Las frases en inglés son un rompecabezas. Arrastra una pieza de abajo y suéltala sobre otra del mismo color: ¡se intercambian! <br>Debajo de cada frase verás si <b>suena natural</b> o si algo no concuerda (¿quién habla? ¿his, her, my?). <small>(En el celular: toca una pieza y luego toca la que quieres cambiar.)</small></p>
+</header>
+<main id="app"></main>
+<script>
+const SUBJ=["do you|I","does he|H","does she|S","do they|T","do we|W"];
+const BE=["are you|I","is he|H","is she|S","are they|T","are we|W"];
+const IM=["I'm|I","He's|H","She's|S","They're|T","We're|W"];
+const AM=["I am|I","He is|H","She is|S","They are|T","We are|W"];
+const LIVEIN=["I live in|I","He lives in|H","She lives in|S","They live in|T","We live in|W"];
+const LIVEW=["I live with|I","He lives with|H","She lives with|S","They live with|T","We live with|W"];
+const WATCH=["I watch|I","He watches|H","She watches|S","They watch|T","We watch|W"];
+const SPEAK=["I speak|I","He speaks|H","She speaks|S","They speak|T","We speak|W"];
+const FREE=["your free time|I","his free time|H","her free time|S","their free time|T","our free time|W"];
+const STR=["your strengths|I","his strengths|H","her strengths|S","their strengths|T","our strengths|W"];
+const WEAK=["your weaknesses|I","his weaknesses|H","her weaknesses|S","their weaknesses|T","our weaknesses|W"];
+const SEEQ=["do you see yourself|I","does he see himself|H","does she see herself|S","do they see themselves|T","do we see ourselves|W"];
+const SEEA=["I see myself|I","He sees himself|H","She sees herself|S","They see themselves|T","We see ourselves|W"];
+const D=[
+{q:"What is {0}?",a:"{1} is {2}.",g:[
+ ["your name|I@n","your last name|I@l","your nickname|I@k","your username|I@u","his name|H@n","her name|S@n","their name|T@n","his nickname|H@k","her last name|S@l"],
+ ["My name|I@n","My last name|I@l","My nickname|I@k","My username|I@u","His name|H@n","Her name|S@n","Their name|T@n","His nickname|H@k","Her last name|S@l"],
+ ["Laura","Pérez","Lau","laura_31","Mateo"]]},
+{q:"{0} {1} from?",a:"{2} {3}.",g:[["Where are|ITW","Where is|HS"],["you|I","he|H","she|S","they|T","we|W","Carlos|H","Laura|S"],["I'm from|I","He's from|H","She's from|S","They're from|T","We're from|W"],["Colombia","Venezuela","Mexico","Spain","Brazil"]]},
+{q:"Where {0} live?",a:"{1} {2}.",g:[SUBJ,LIVEIN,["Bogotá","Medellín","Cali","Madrid","New York"]]},
+{q:"Who {0} live with?",a:"{1} {2}.",g:[SUBJ,LIVEW,["my aunt|I","my mom|I","my friends|I","my brother|I","my dog|I","his aunt|H","his mom|H","her mom|S","her brother|S","their friends|T","their dog|T","our dog|W","our friends|W"]]},
+{q:"How old {0}?",a:"{1} {2} years old.",g:[BE,IM,["31","8","45","20","67"]]},
+{q:"What {0} do in {1}?",a:"{2} {3}.",g:[SUBJ,FREE,WATCH,["a few TV shows","YouTube videos","soccer matches","movies","the news"]]},
+{q:"What {0} {1} speak?",a:"{2} {3} and {3}.",g:[["languages","foreign languages"],SUBJ,SPEAK,["Spanish","English","French","Portuguese","Italian"]]},
+{q:"What are {0}?",a:"{1} {2}.",g:[STR,AM,["a persevering person|IHS","a creative person|IHS","a patient person|IHS","a proactive person|IHS","persevering people|TW","creative people|TW"]]},
+{q:"What are {0}?",a:"{1} {2}.",g:[WEAK,IM,["a shy person|IHS","a perfectionist|IHS","an impatient person|IHS","a messy person|IHS","shy people|TW","impatient people|TW"]]},
+{q:"Where {0} {1}?",a:"{2}, {3} {4}.",g:[SEEQ,["in five years|@5","in ten years|@10","next year|@1"],["In five years|@5","In ten years|@10","Next year|@1"],SEEA,["traveling","working abroad","studying","teaching","living in another country"]]},
+{q:"Why does English matter in {0}?",a:"{1} {2}, {2}, and {2}.",g:[["medicine","engineering","teaching","business","tourism"],["It gives you access to","It gives him access to","It gives her access to","It gives them access to","It gives us access to"],["better tools","global teams","more opportunities","better jobs","new friends"]]}
+];
+const P=s=>{const [x,k]=s.split('@');const i=x.indexOf('|');return{t:i<0?x:x.slice(0,i),g:i<0?'':x.slice(i+1),k:k||''}};
+let drag=null,sel=null;
+const app=document.getElementById('app');
+function mkEl(tag,cls,g,o){const e=document.createElement('span');e.className=cls+' pz g'+(g%6);e.dataset.g=g;e.dataset.tag=o.g;e.dataset.topic=o.k;e.textContent=o.t;return e}
+function build(item,i){
+ const card=document.createElement('section');card.className='card';
+ card.innerHTML=`<div class="top"><div class="num">${i+1}</div><button class="reset">↺ reiniciar</button></div>`;
+ const used=item.g.map(()=>0);
+ const mk=(tpl,label,cls)=>{
+  const line=document.createElement('div');line.className='line '+cls;
+  line.innerHTML=`<span class="tag">${label}</span>`;
+  tpl.split(/(\{\d\})/).forEach(p=>{
+   const m=p.match(/^\{(\d)\}$/);
+   if(m){const g=+m[1];const s=mkEl('slot','slot',g,P(item.g[g][used[g]++]));s.draggable=true;line.appendChild(s)}
+   else if(p.trim()){
+    const t=document.createElement('span');t.textContent=p.trim();
+    t.className=/^[?.!,;:]+$/.test(p.trim())?'txt':'txt pz fix';
+    line.appendChild(t)
+   }
+  });
+  const pieces=line.querySelectorAll('.pz');
+  pieces.forEach((piece,index)=>{piece.style.zIndex=String(pieces.length-index)});
+  return line;
+ };
+ card.appendChild(mk(item.q,'Pregunta','q'));
+ card.appendChild(mk(item.a,'Respuesta','a'));
+ const badge=document.createElement('div');badge.className='badge';card.appendChild(badge);
+ const bank=document.createElement('div');bank.className='bank';
+ item.g.forEach((opts,g)=>opts.slice(used[g]).forEach(x=>{const c=mkEl('chip','chip',g,P(x));c.draggable=true;bank.appendChild(c)}));
+ card.appendChild(bank);
+ card._item=item;
+ card.querySelector('.reset').onclick=()=>card.replaceWith(build(item,i));
+ wire(card);check(card);
+ return card;
+}
+function check(card){
+ let inter=null;
+ card.querySelectorAll('.slot').forEach(s=>{const t=s.dataset.tag;if(!t)return;const a=new Set(t);inter=inter?new Set([...inter].filter(x=>a.has(x))):a});
+ const personOk=!inter||inter.size>0;
+ const tp=[...card.querySelectorAll('.slot')].map(x=>x.dataset.topic).filter(Boolean);const eqOk=tp.every(x=>x===tp[0]);
+ const b=card.querySelector('.badge');
+ if(personOk&&eqOk){b.className='badge ok';b.textContent='✓ ¡Suena natural!'}
+ else{b.className='badge warn';b.textContent=personOk?'🤔 La pregunta y la respuesta no hablan de lo mismo.':'🤔 Algo no concuerda: revisa quién habla (I, he, she, they, we) y his / her / my / their.'}
+}
+function swap(a,b){
+ if(a.dataset.g!==b.dataset.g){b.classList.add('no');setTimeout(()=>b.classList.remove('no'),400);return}
+ [a.textContent,b.textContent]=[b.textContent,a.textContent];
+ [a.dataset.tag,b.dataset.tag]=[b.dataset.tag,a.dataset.tag];[a.dataset.topic,b.dataset.topic]=[b.dataset.topic,a.dataset.topic];
+ [a,b].forEach(e=>{if(e.classList.contains('slot')){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}});
+ check(a.closest('.card'));
+}
+function wire(card){
+ card.addEventListener('dragstart',e=>{const el=e.target.closest('.chip,.slot');if(!el)return;drag=el;e.dataTransfer.setData('text/plain',el.textContent);e.dataTransfer.effectAllowed='move'});
+ card.addEventListener('dragover',e=>{const s=e.target.closest('.slot,.chip');if(s&&drag){e.preventDefault();s.classList.add('over')}});
+ card.addEventListener('dragleave',e=>{const s=e.target.closest('.slot,.chip');if(s)s.classList.remove('over')});
+ card.addEventListener('drop',e=>{e.preventDefault();const s=e.target.closest('.slot,.chip');card.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+  if(s&&drag&&s!==drag)swap(drag,s);drag=null});
+ card.addEventListener('click',e=>{const el=e.target.closest('.chip,.slot');if(!el)return;
+  if(sel&&sel!==el&&sel.closest('.card')===card){swap(sel,el);sel.classList.remove('sel');sel=null}
+  else if(sel===el){el.classList.remove('sel');sel=null}
+  else{if(sel)sel.classList.remove('sel');sel=el;el.classList.add('sel')}});
+}
+D.forEach((it,i)=>app.appendChild(build(it,i)));
+</script>
+</body>
+</html>

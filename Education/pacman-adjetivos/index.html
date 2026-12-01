@@ -151,6 +151,69 @@
           let gameCoordinator = new GameCoordinator();
         }
       </script>
+      <script>
+        (() => {
+          const menu = document.getElementById('main-menu-container');
+
+          function fitGameToViewport() {
+            const gameUi = document.getElementById('game-ui');
+            const maze = document.getElementById('maze');
+            const rowTop = document.getElementById('row-top');
+            const bottomRow = document.getElementById('bottom-row');
+            if (!document.body.classList.contains('game-active') || !maze.offsetHeight) return;
+
+            const rowMargin = parseFloat(getComputedStyle(rowTop).marginBottom) || 0;
+            const contentHeight = maze.offsetHeight
+              + rowTop.offsetHeight
+              + bottomRow.offsetHeight
+              + rowMargin;
+            const compactViewport = window.innerWidth <= 900;
+            const footerHeight = compactViewport
+              ? Math.min(window.innerHeight * 0.22, 180)
+              : 0;
+            const topReserve = compactViewport ? 64 : 0;
+            const bottomReserve = compactViewport ? 10 : 0;
+            const availableHeight = window.innerHeight
+              - topReserve
+              - footerHeight
+              - bottomReserve
+              - 24;
+            const scale = Math.min(
+              3.5,
+              Math.max(1, window.innerWidth - 16) / gameUi.offsetWidth,
+              Math.max(1, availableHeight) / contentHeight,
+            );
+            const verticalOffset = compactViewport
+              ? (topReserve + window.innerHeight - footerHeight - bottomReserve) / 2
+                - window.innerHeight / 2
+              : 0;
+            gameUi.style.transformOrigin = 'center center';
+            gameUi.style.transform = compactViewport || Math.abs(scale - 1) > 0.001
+              ? `translateY(${verticalOffset}px) scale(${scale})`
+              : '';
+          }
+
+          function syncGameLayout() {
+            const menuIsOpen = menu.style.visibility !== 'hidden'
+              && menu.style.opacity !== '0'
+              && getComputedStyle(menu).visibility !== 'hidden';
+            document.body.classList.toggle('game-active', !menuIsOpen);
+            fitGameToViewport();
+          }
+
+          new MutationObserver(syncGameLayout).observe(menu, {
+            attributes: true,
+            attributeFilter: ['style'],
+          });
+          window.addEventListener('resize', fitGameToViewport);
+          if (window.ResizeObserver) {
+            const resizeObserver = new ResizeObserver(fitGameToViewport);
+            resizeObserver.observe(document.getElementById('game-ui'));
+            resizeObserver.observe(document.getElementById('maze'));
+          }
+          syncGameLayout();
+        })();
+      </script>
     </div>
   </body>
 </html>
